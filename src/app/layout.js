@@ -1,11 +1,27 @@
 "use client"
 
-import "./globals.css";
+import './globals.css';
 
-import { Sidebar, SidebarContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/components/ui/sidebar";
-import Link from "next/link";
-import { BarChart3, Calendar, FolderKanban, Layout, Users } from "lucide-react";
-import { usePathname } from "next/navigation";
+import {
+    BarChart3,
+    ChartNoAxesCombinedIcon,
+    FolderKanban,
+    Layout,
+    Users,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarHeader,
+    SidebarInset,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarProvider,
+} from '@/components/ui/sidebar';
 
 export default function RootLayout({ children }) {
 
@@ -64,6 +80,14 @@ export default function RootLayout({ children }) {
                                         <Link href="/statistiche">
                                             <BarChart3 className="h-4 w-4" />
                                             <span>Statistiche</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                                <SidebarMenuItem key="prevision">
+                                    <SidebarMenuButton asChild tooltip="Previsione" isActive={isActive("/previsione")}>
+                                        <Link href="/previsione">
+                                            <ChartNoAxesCombinedIcon className="h-4 w-4" />
+                                            <span>Previsione</span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
