@@ -36,7 +36,7 @@ export default function RootLayout({ children }) {
 
     return (
         <html lang="it">
-            <body className="overflow-y-scroll max-w-screen">
+            <body className="overflow-y-scroll max-w-screen overflow-x-hidden">
                 <SidebarProvider>
                     <Sidebar collapsible="icon">
                         <SidebarHeader className="border-b border-sidebar-border h-auto items-center">

@@ -261,26 +261,68 @@ export default function PrevisionePage() {
             };
         });
 
-        // Initialize prediction from points before startDate
-        let initialPrediction = 0;
-        for (const pp of predictionPoints) {
-            const ppDate = new Date(pp.date);
-            if (startDate && ppDate < startDate)
-                initialPrediction += pp.hours
+        // Build interpolated prediction values for each day
+        // Sort prediction points by date
+        const sortedPoints = [...predictionPoints].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        // Create a map of dayKey -> prediction value using linear interpolation
+        const predictionMap = new Map();
+
+        if (sortedPoints.length > 0) {
+            // For each day in the chart range, calculate interpolated prediction
+            for (const row of dataWithCumulative) {
+                const rowDate = new Date(row.dayKey + "T00:00:00");
+                let predictionValue = null;
+
+                // Find the two prediction points that bracket this day
+                let beforePoint = null;
+                let afterPoint = null;
+
+                for (const pp of sortedPoints) {
+                    const ppDate = new Date(pp.date);
+                    ppDate.setHours(0, 0, 0, 0);
+                    if (ppDate <= rowDate) {
+                        beforePoint = pp;
+                    } else if (!afterPoint) {
+                        afterPoint = pp;
+                    }
+                }
+
+                if (beforePoint && afterPoint) {
+                    // Interpolate between beforePoint and afterPoint
+                    const beforeDate = new Date(beforePoint.date);
+                    beforeDate.setHours(0, 0, 0, 0);
+                    const afterDate = new Date(afterPoint.date);
+                    afterDate.setHours(0, 0, 0, 0);
+
+                    const totalDays = (afterDate.getTime() - beforeDate.getTime()) / dayMs;
+                    const daysFromBefore = (rowDate.getTime() - beforeDate.getTime()) / dayMs;
+
+                    if (totalDays > 0) {
+                        const ratio = daysFromBefore / totalDays;
+                        predictionValue = beforePoint.hours + (afterPoint.hours - beforePoint.hours) * ratio;
+                    } else {
+                        predictionValue = beforePoint.hours;
+                    }
+                } else if (beforePoint) {
+                    // Use the last known prediction point value
+                    predictionValue = beforePoint.hours;
+                } else if (afterPoint) {
+                    // Before first prediction point - could use 0 or first point value
+                    predictionValue = afterPoint.hours;
+                }
+
+                if (predictionValue !== null) {
+                    predictionMap.set(row.dayKey, predictionValue);
+                }
+            }
         }
 
-        // Build prediction-carrying data, starting from initialPrediction
-        let prediction = initialPrediction;
         const dataWithPrediction = dataWithCumulative.map((row) => {
-            const pp = predictionPoints.find(
-                (p) => toDayKey(p.date) === row.dayKey
-            );
-            if (pp)
-                prediction = prediction + pp.hours;
-
+            const prediction = predictionMap.get(row.dayKey);
             return {
                 ...row,
-                prediction,
+                prediction: prediction !== undefined ? +prediction.toFixed(2) : null,
             };
         });
 
@@ -425,7 +467,58 @@ export default function PrevisionePage() {
                     </div>
                 </div>
 
-                <h2 className="text-sm font-semibold mb-3">Punti di previsione</h2>
+                <div className="flex items-center justify-between mb-3">
+    <h2 className="text-sm font-semibold">Punti di previsione</h2>
+    <div className="flex gap-2">
+        <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+                if (predictionPoints.length === 0) return;
+                const csv = "date,hours\n" + predictionPoints.map(p => `${p.date},${p.hours}`).join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "previsione-punti.csv";
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }}
+            disabled={predictionPoints.length === 0}
+        >
+            Esporta CSV
+        </Button>
+        <label className="flex items-center cursor-pointer">
+            <Input
+                type="file"
+                accept=".csv"
+                className="sr-only"
+                onChange={(e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const text = event.target.result;
+                        const lines = text.trim().split("\n");
+                        if (lines.length < 2) return;
+                        const newPoints = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            const [date, hours] = lines[i].split(",");
+                            if (date && hours !== undefined) {
+                                newPoints.push({ date: date.trim(), hours: parseFloat(hours.trim()) });
+                            }
+                        }
+                        if (newPoints.length > 0) {
+                            setPredictionPoints(newPoints);
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = "";
+                }}
+            />
+            <span className="text-sm text-muted-foreground mr-2">Importa CSV</span>
+        </label>
+    </div>
+</div>
                 {predictionPoints.length === 0 ? (
                     <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
                         Nessun punto aggiunto
@@ -523,6 +616,7 @@ export default function PrevisionePage() {
                                 {predictionPoints.length > 0 && (
                                     <Line
                                         type="monotone"
+                                        connectNulls
                                         dataKey="prediction"
                                         stroke="var(--destructive)"
                                         strokeWidth={2}
