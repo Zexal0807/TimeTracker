@@ -288,7 +288,7 @@ export default function PrevisionePage() {
             data: dataWithPrediction,
             projects: Array.from(projectsMap.values()),
         };
-    }, [filtered, range, from, to]);
+    }, [filtered, predictionPoints, range, from, to]);
 
     return (
         <>
