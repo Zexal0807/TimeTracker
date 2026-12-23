@@ -302,7 +302,7 @@ export default function PrevisionePage() {
             </header>
 
             {/* Filtri */}
-            <Card className="p-4 mt-4 grid gap-3 grid-cols-3">
+            <Card className="p-4 mt-4 grid gap-3 md:grid-cols-3">
                 <div>
                     <Label>Periodo</Label>
                     <Select value={range} onValueChange={setRange}>
@@ -382,10 +382,10 @@ export default function PrevisionePage() {
                 )}
             </Card>
 
-            {/* Metodo di calcolo */}
+            {/* Punti */}
             <Card className="p-4 mt-4">
-                <div className="grid gap-3 grid-cols-3">
-                    <div>
+                <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
+                    <div className='col-span-2 md:col-span-1'>
                         <Label>Data</Label>
                         <Input
                             type="date"
@@ -401,7 +401,7 @@ export default function PrevisionePage() {
                             step="1"
                             value={newPointValue}
                             onChange={(e) => setNewPointValue(e.target.value)}
-                            placeholder="Ore o importo"
+                            placeholder="Ore"
                         />
                     </div>
                     <div className="flex items-end justify-end">

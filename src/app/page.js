@@ -285,7 +285,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Filtri */}
-                <div className="grid gap-3 grid-cols-3">
+                <div className="grid gap-3 grid-cols-1 md:grid-cols-3">
                     <div></div>
                     <div>
                         <Label>Cliente</Label>
@@ -410,14 +410,14 @@ function TaskRow({ task, projects, updateTask, deleteTask, duplicateTask, toggle
     }, [task.name]);
 
     return (
-        <div className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/40'}`}>
-            <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={() => toggleTaskSelection(task.idTask)}
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-            />
-            <div className="flex-1 min-w-0">
+        <div className={`flex flex-col md:flex-row gap-3 px-4 py-2.5 transition-colors ${isSelected ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/40'}`}>
+            <div className='w-full md:w-50/100 flex items-center gap-3'>
+                <input
+                    type="checkbox"
+                    checked={isSelected}
+                    onChange={() => toggleTaskSelection(task.idTask)}
+                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                />
                 <Input
                     value={taskName}
                     onChange={(e) => {
@@ -431,83 +431,84 @@ function TaskRow({ task, projects, updateTask, deleteTask, duplicateTask, toggle
                     className="font-medium truncate focus:outline-none focus:ring-1 focus:ring-primary"
                 />
             </div>
-            <div className="flex items-center gap-3 justify-end">
-
-                <div className="flex items-center gap-2 text-sm min-w-0">
-                    <span
-                        className="inline-block h-2 w-2 rounded-full shrink-0"
-                        style={{ background: task.project?.color ?? "#3b82f6" }}
-                    />
-                    <span className="truncate max-w-[200px]">
-                        <span className="font-medium" style={{ color: task.project?.color ?? undefined }}>
-                            {task.project?.name ?? "—"}
-                        </span>
-                        <span className="text-muted-foreground"> · {task.project?.client?.name ?? "—"}</span>
+            <div className='w-full md:w-50/100 flex items-center gap-3 pl-8 md:pl-0'>
+                <span
+                    className="inline-block h-2 w-2 rounded-full shrink-0"
+                    style={{ background: task.project?.color ?? "#3b82f6" }}
+                />
+                <span className="truncate max-w-[200px]">
+                    <span className="font-medium" style={{ color: task.project?.color ?? undefined }}>
+                        {task.project?.name ?? "—"}
                     </span>
-                </div>
-                <div className="hidden sm:flex items-center gap-1 text-sm">
-                    <Input
-                        type="time"
-                        value={startTime}
-                        onChange={(ev) => setStartTime(ev.target.value)}
-                        onBlur={() => {
-                            const date = task.startDateTime?.slice(0, 10) || "";
-                            if (!date || !startTime) return;
-
-                            const d = new Date(task.startDateTime);
-                            const [hh, mm] = startTime.split(":");
-
-                            d.setHours(Number(hh), Number(mm), 0, 0);
-
-                            updateTask({
-                                ...task,
-                                startDateTime: d.toISOString(),
-                            });
-                        }}
-                        className="w-40 h-8 px-2 font-mono tabular-nums"
-                    />
-                    <span className="text-muted-foreground">–</span>
-                    <Input
-                        type="time"
-                        value={endTime}
-                        onChange={(ev) => setEndTime(ev.target.value)}
-                        onBlur={() => {
-                            const date = task.endDateTime?.slice(0, 10) || "";
-                            if (!date || !endTime) return;
-
-                            const d = new Date(task.endDateTime);
-                            const [hh, mm] = endTime.split(":");
-
-                            d.setHours(Number(hh), Number(mm), 0, 0);
-
-                            updateTask({
-                                ...task,
-                                endDateTime: d.toISOString(),
-                            });
-                        }}
-                        className="w-40 h-8 px-2 font-mono tabular-nums"
-                    />
-                </div>
-                <div className="font-mono tabular-nums font-semibold">
-                    {formatDuration(new Date(task.endDateTime) / 1000 - new Date(task.startDateTime) / 1000)}
-                </div>
+                    <span className="text-muted-foreground"> · {task.project?.client?.name ?? "—"}</span>
+                </span>
             </div>
-            <div className="flex items-center gap-2">
-                {task.hourlyRate !== undefined && task.hourlyRate !== null && (
-                    <span className="text-xs text-muted-foreground font-mono">
-                        {formatCurrency(task.hourlyRate)}/h
-                    </span>
-                )}
-                {task.paid
-                    ? (
-                        <Badge className="bg-success text-success-foreground hover:bg-success/90">
-                            <Check className="h-3 w-3" /> Saldato
-                        </Badge>
-                    )
-                    : (
-                        <Badge variant="outline">Da incassare</Badge>
-                    )
-                }
+
+            <div className='w-full md:w-50/100 flex items-center gap-3  pl-8 md:pl-0'>
+                <Input
+                    type="time"
+                    value={startTime}
+                    onChange={(ev) => setStartTime(ev.target.value)}
+                    onBlur={() => {
+                        const date = task.startDateTime?.slice(0, 10) || "";
+                        if (!date || !startTime) return;
+
+                        const d = new Date(task.startDateTime);
+                        const [hh, mm] = startTime.split(":");
+
+                        d.setHours(Number(hh), Number(mm), 0, 0);
+
+                        updateTask({
+                            ...task,
+                            startDateTime: d.toISOString(),
+                        });
+                    }}
+                    className="w-40 h-8 px-2 font-mono tabular-nums"
+                />
+                <span className="text-muted-foreground">–</span>
+                <Input
+                    type="time"
+                    value={endTime}
+                    onChange={(ev) => setEndTime(ev.target.value)}
+                    onBlur={() => {
+                        const date = task.endDateTime?.slice(0, 10) || "";
+                        if (!date || !endTime) return;
+
+                        const d = new Date(task.endDateTime);
+                        const [hh, mm] = endTime.split(":");
+
+                        d.setHours(Number(hh), Number(mm), 0, 0);
+
+                        updateTask({
+                            ...task,
+                            endDateTime: d.toISOString(),
+                        });
+                    }}
+                    className="w-40 h-8 px-2 font-mono tabular-nums"
+                />
+            </div>
+
+            <div className='w-full md:w-50/100 flex justify-between pl-8 md:pl-0'>
+                <div className='flex items-center gap-3'>
+                    <div className="font-mono tabular-nums font-semibold">
+                        {formatDuration(new Date(task.endDateTime) / 1000 - new Date(task.startDateTime) / 1000)}
+                    </div>
+                    {task.hourlyRate !== undefined && task.hourlyRate !== null && (
+                        <span className="text-xs text-muted-foreground font-mono">
+                            {formatCurrency(task.hourlyRate)}/h
+                        </span>
+                    )}
+                    {task.paid
+                        ? (
+                            <Badge className="bg-success text-success-foreground hover:bg-success/90">
+                                <Check className="h-3 w-3" /> Saldato
+                            </Badge>
+                        )
+                        : (
+                            <Badge variant="outline">Da incassare</Badge>
+                        )
+                    }
+                </div>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>

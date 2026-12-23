@@ -21,6 +21,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarProvider,
+    SidebarTrigger,
 } from '@/components/ui/sidebar';
 
 export default function RootLayout({ children }) {
@@ -95,6 +96,9 @@ export default function RootLayout({ children }) {
                         </SidebarContent>
                     </Sidebar>
                     <SidebarInset>
+                        <header className="p-2">
+                            <SidebarTrigger />
+                        </header>
                         <main className="flex-1 p-6 px-8">
                             {children}
                         </main>
